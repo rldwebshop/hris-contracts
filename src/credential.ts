@@ -23,7 +23,7 @@ export type CredentialReissueInput = z.infer<typeof credentialReissueSchema>;
 export interface CredentialIssuedResult {
   credentialId: string;
   employeeId: string;
-  /** Opaque high-entropy token. Returned ONLY at issue/reissue time; never stored raw. */
+  /** Stable printable QR token. Returned only at issue/reissue time; its hash is stored. */
   token: string;
   status: string;
   issuedAt: string;
