@@ -1,0 +1,29 @@
+{
+  "name": "@hris/contracts",
+  "version": "0.1.0",
+  "description": "Shared Zod schemas, DTO types, permission codes and API contracts for the HRIS platform.",
+  "license": "UNLICENSED",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryandingle/hris-contracts.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo \"(contracts) no lint configured\"",
+    "test": "echo \"(contracts) covered by consumer tests\""
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
