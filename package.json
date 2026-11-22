@@ -1,5 +1,5 @@
 {
-  "name": "@hris/contracts",
+  "name": "@ryandingle/contracts",
   "version": "0.1.0",
   "description": "Shared Zod schemas, DTO types, permission codes and API contracts for the HRIS platform.",
   "license": "UNLICENSED",

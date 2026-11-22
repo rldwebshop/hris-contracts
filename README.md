@@ -1,20 +1,20 @@
-# @hris/contracts
+# @ryandingle/contracts
 
 Shared **Zod schemas, DTO types, permission codes and API contracts** for the
 HRIS platform. Consumed by `hris-api`, `hris-web` and `hris-kiosk`.
 
 This is a standalone repository; it is published to **GitHub Packages** as
-`@hris/contracts` so the other applications can depend on it by version.
+`@ryandingle/contracts` so the other applications can depend on it by version.
 
 ## Consume
 
 ```bash
 export NODE_AUTH_TOKEN=$(gh auth token)   # requires read:packages
-npm install @hris/contracts
+npm install @ryandingle/contracts
 ```
 
 ```ts
-import { loginRequestSchema, PERMISSIONS } from '@hris/contracts';
+import { loginRequestSchema, PERMISSIONS } from '@ryandingle/contracts';
 ```
 
 ## Develop

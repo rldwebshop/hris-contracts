@@ -1,4 +1,4 @@
-name: Publish @hris/contracts
+name: Publish @ryandingle/contracts
 
 # Publishes this package to GitHub Packages so hris-api / hris-web / hris-kiosk
 # can depend on a versioned release instead of a workspace path.
@@ -32,7 +32,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           registry-url: https://npm.pkg.github.com
-          scope: '@hris'
+          scope: '@ryandingle'
           cache: npm
 
       - name: Install (deterministic)
