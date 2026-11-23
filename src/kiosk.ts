@@ -33,7 +33,7 @@ export interface KioskRegisteredResult {
 
 /** Payload sent by a physical/simulated kiosk to POST /attendance/kiosk-events. */
 export const kioskEventSchema = z.object({
-  deviceCode: z.string().min(1).max(64),
+  deviceCode: z.string().min(1).max(64).optional(),
   action: z.enum(['TIME_IN', 'TIME_OUT']),
   credentialToken: z.string().min(10).max(500),
   deviceEventTime: z.string().datetime(),

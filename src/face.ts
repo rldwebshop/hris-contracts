@@ -66,7 +66,7 @@ export interface FaceRevokeResult {
  * No credential token is supplied — QR is an alternative, not a prerequisite.
  */
 export const kioskFaceEventSchema = z.object({
-  deviceCode: z.string().min(1).max(64),
+  deviceCode: z.string().min(1).max(64).optional(),
   action: z.enum(['TIME_IN', 'TIME_OUT']),
   embedding: faceEmbeddingSchema,
   model: z.string().min(1).max(64).default(FACE_EMBEDDING_MODEL),
