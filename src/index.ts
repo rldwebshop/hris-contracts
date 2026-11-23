@@ -5,6 +5,7 @@ export * from './organization';
 export * from './employee';
 export * from './credential';
 export * from './kiosk';
+export * from './face';
 export * from './attendance';
 export * from './scheduling';
 export * from './leave';

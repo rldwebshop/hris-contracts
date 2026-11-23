@@ -70,6 +70,10 @@ export interface KioskEventResult {
   message: string;
   occurredAt?: string;
   rejectionCode?: string;
+  /** How the employee was identified: QR credential or face (1:N). */
+  verificationMethod?: 'QR' | 'FACE';
+  /** Cosine similarity for a face match (face punches only). */
+  similarity?: number;
 }
 
 /** Provider-agnostic terminal adapter contract (Section 6.5). */
