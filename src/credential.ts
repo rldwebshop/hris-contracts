@@ -39,4 +39,6 @@ export interface CredentialSummary {
   expiresAt: string | null;
   revokedAt: string | null;
   lastUsedAt: string | null;
+  /** Whether a stable printable QR token has been generated for this credential. */
+  hasPrintableToken: boolean;
 }
