@@ -1,5 +1,5 @@
 {
-  "name": "@ryandingle/contracts",
+  "name": "@rldwebshop/contracts",
   "version": "0.1.4",
   "description": "Shared Zod schemas, DTO types, permission codes and API contracts for the HRIS platform.",
   "license": "UNLICENSED",
@@ -8,7 +8,7 @@
   "files": ["dist"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ryandingle/hris-contracts.git"
+    "url": "git+https://github.com/rldwebshop/hris-contracts.git"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
