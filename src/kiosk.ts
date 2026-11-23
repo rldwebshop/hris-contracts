@@ -91,7 +91,7 @@ export interface DeviceInfo {
   firmwareVersion?: string;
 }
 export interface NormalizedKioskEvent {
-  deviceCode: string;
+  deviceCode?: string;
   action: 'TIME_IN' | 'TIME_OUT';
   credentialToken: string;
   deviceEventTime: Date;
