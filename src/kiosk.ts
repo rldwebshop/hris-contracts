@@ -37,11 +37,29 @@ export const kioskEventSchema = z.object({
   action: z.enum(['TIME_IN', 'TIME_OUT']),
   credentialToken: z.string().min(10).max(500),
   deviceEventTime: z.string().datetime(),
+  /**
+   * LIVE    - sent while the terminal is online; the server timestamp is
+   *           authoritative and the device timestamp is kept for audit only.
+   * OFFLINE - captured without connectivity and flushed later; the device
+   *           timestamp is authoritative because the server only observes the
+   *           upload moment.
+   */
+  captureMode: z.enum(['LIVE', 'OFFLINE']).default('LIVE'),
   providerEventId: z.string().max(128).optional(),
   idempotencyKey: z.string().min(8).max(128),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type KioskEventInput = z.infer<typeof kioskEventSchema>;
+
+/** Offline flush: many captured events delivered in one device-authenticated request. */
+export const kioskEventBatchSchema = z.object({
+  events: z.array(kioskEventSchema).min(1).max(100),
+});
+export type KioskEventBatchInput = z.infer<typeof kioskEventBatchSchema>;
+
+export interface KioskEventBatchResult {
+  results: Array<{ index: number; idempotencyKey: string; result: KioskEventResult }>;
+}
 
 export interface KioskEventResult {
   accepted: boolean;
