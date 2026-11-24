@@ -84,4 +84,6 @@ export interface AuthUser {
   branchIds: string[];
   employeeId: string | null;
   mustChangePassword: boolean;
+  /** Signed URL of the user's profile picture, or null when not set. */
+  avatarUrl: string | null;
 }
