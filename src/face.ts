@@ -3,10 +3,12 @@ import { z } from 'zod';
 /**
  * Face recognition contracts (approved change request — biometric attendance).
  *
- * Design: the terminal computes the face embedding on-device; raw images never
- * leave the browser. Only the descriptor vector travels over the wire and the
- * server stores it encrypted at rest (AES-256-GCM). A face-only punch is a 1:N
- * identification, while QR remains an independent alternative credential.
+ * Design: the terminal computes the face embedding on-device; live camera frames
+ * are never streamed. The descriptor vector (and, at enrollment, an optional
+ * small face crop kept so the employee can review the image on file) travels
+ * over the wire and the server stores both encrypted at rest (AES-256-GCM). A
+ * face-only punch is a 1:N identification, while QR remains an independent
+ * alternative credential.
  */
 
 /** Embedding model identifier. Must match between enrolment and verification. */
