@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { attendanceActionSchema } from './attendance';
 
 /**
  * Face recognition contracts (approved change request — biometric attendance).
@@ -69,7 +70,7 @@ export interface FaceRevokeResult {
  */
 export const kioskFaceEventSchema = z.object({
   deviceCode: z.string().min(1).max(64).optional(),
-  action: z.enum(['TIME_IN', 'TIME_OUT']),
+  action: attendanceActionSchema,
   embedding: faceEmbeddingSchema,
   model: z.string().min(1).max(64).default(FACE_EMBEDDING_MODEL),
   livenessPassed: z.boolean(),

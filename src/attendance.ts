@@ -1,13 +1,26 @@
 import { z } from 'zod';
 import { isoDateSchema, paginationQuerySchema, uuidSchema } from './common';
 
+/* ------------------------------ Punch actions ---------------------------- */
+
+/**
+ * The kinds of punches a terminal can record within a work date. An employee
+ * clocks in (TIME_IN), optionally breaks for lunch (LUNCH_START / LUNCH_END),
+ * then clocks out (TIME_OUT). Lunch punches mark the unpaid meal break so the
+ * derived worked minutes exclude it explicitly instead of assuming a fixed
+ * meal-break deduction.
+ */
+export const ATTENDANCE_ACTIONS = ['TIME_IN', 'TIME_OUT', 'LUNCH_START', 'LUNCH_END'] as const;
+export type AttendanceAction = (typeof ATTENDANCE_ACTIONS)[number];
+export const attendanceActionSchema = z.enum(ATTENDANCE_ACTIONS);
+
 /* --------------------------- Raw event queries --------------------------- */
 
 export const attendanceEventQuerySchema = paginationQuerySchema.extend({
   employeeId: uuidSchema.optional(),
   branchId: uuidSchema.optional(),
   kioskDeviceId: uuidSchema.optional(),
-  action: z.enum(['TIME_IN', 'TIME_OUT']).optional(),
+  action: attendanceActionSchema.optional(),
   status: z.enum(['RECEIVED', 'ACCEPTED', 'REJECTED', 'DUPLICATE']).optional(),
   from: isoDateSchema.optional(),
   to: isoDateSchema.optional(),

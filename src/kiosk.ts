@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginationQuerySchema, uuidSchema } from './common';
+import { attendanceActionSchema, type AttendanceAction } from './attendance';
 
 export const kioskCreateSchema = z.object({
   deviceCode: z.string().min(1).max(64),
@@ -34,7 +35,7 @@ export interface KioskRegisteredResult {
 /** Payload sent by a physical/simulated kiosk to POST /attendance/kiosk-events. */
 export const kioskEventSchema = z.object({
   deviceCode: z.string().min(1).max(64).optional(),
-  action: z.enum(['TIME_IN', 'TIME_OUT']),
+  action: attendanceActionSchema,
   credentialToken: z.string().min(10).max(500),
   deviceEventTime: z.string().datetime(),
   /**
@@ -64,7 +65,7 @@ export interface KioskEventBatchResult {
 export interface KioskEventResult {
   accepted: boolean;
   status: 'ACCEPTED' | 'REJECTED' | 'DUPLICATE';
-  action?: 'TIME_IN' | 'TIME_OUT';
+  action?: AttendanceAction;
   employeeName?: string;
   employeeNumber?: string;
   message: string;
@@ -92,7 +93,7 @@ export interface DeviceInfo {
 }
 export interface NormalizedKioskEvent {
   deviceCode?: string;
-  action: 'TIME_IN' | 'TIME_OUT';
+  action: AttendanceAction;
   credentialToken: string;
   deviceEventTime: Date;
   providerEventId?: string;
