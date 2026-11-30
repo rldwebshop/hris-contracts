@@ -24,6 +24,19 @@ jobs:
     name: Build & publish
     runs-on: ubuntu-latest
     steps:
+      - name: Free runner disk space
+        run: |
+          set -euo pipefail
+          echo "Disk usage before cleanup:"; df -h /
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL || true
+          docker image prune -af || true
+          echo "Disk usage after cleanup:"; df -h /
+
       - name: Checkout
         uses: actions/checkout@v4
 
