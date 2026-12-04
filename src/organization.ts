@@ -20,6 +20,18 @@ export const companyUpdateSchema = z.object({
 });
 export type CompanyUpdateInput = z.infer<typeof companyUpdateSchema>;
 
+/**
+ * The tenant's resolved branding for authenticated surfaces (dashboard, portal
+ * and kiosk). The global login/signup pages never call this — they always show
+ * the platform brand. All fields are nullable so a caller can fall back to the
+ * platform defaults.
+ */
+export interface TenantBranding {
+  name: string | null;
+  logoUrl: string | null;
+  brandColor: string | null;
+}
+
 /* -------------------------------- Branch --------------------------------- */
 
 export const branchCreateSchema = z.object({
