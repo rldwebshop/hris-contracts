@@ -11,6 +11,12 @@ export const companyUpdateSchema = z.object({
   tin: z.string().max(32).optional().nullable(),
   timezone: z.string().max(64).optional(),
   currency: z.string().length(3).optional(),
+  /** Tenant brand accent colour as a hex value, e.g. "#0ea5e9". */
+  brandColor: z
+    .string()
+    .regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Expected a hex colour such as #0ea5e9')
+    .optional()
+    .nullable(),
 });
 export type CompanyUpdateInput = z.infer<typeof companyUpdateSchema>;
 

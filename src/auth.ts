@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginationQuerySchema, uuidSchema } from './common';
+import type { FeatureCode } from './tenant';
 
 /* ------------------------------- Auth DTOs ------------------------------- */
 
@@ -86,4 +87,10 @@ export interface AuthUser {
   mustChangePassword: boolean;
   /** Signed URL of the user's profile picture, or null when not set. */
   avatarUrl: string | null;
+  /**
+   * Add-on features the user's tenant is entitled to. Empty for platform
+   * accounts or tenants with no add-ons. Used by the UI to show/hide kiosk,
+   * QR and face controls; the server enforces them independently.
+   */
+  features: FeatureCode[];
 }

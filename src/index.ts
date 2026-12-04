@@ -1,5 +1,6 @@
 export * from './common';
 export * from './permissions';
+export * from './tenant';
 export * from './auth';
 export * from './organization';
 export * from './employee';

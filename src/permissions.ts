@@ -84,6 +84,12 @@ export const PERMISSIONS = {
 
   // Self-service
   SELF_ACCESS: 'self.access',
+
+  // Platform (cross-tenant) administration — for product-owner accounts only.
+  // Always paired with @PlatformOnly() so a tenant user can never reach these
+  // routes even if they hold a role that happens to grant the permission.
+  PLATFORM_TENANT_READ: 'platform.tenant.read',
+  PLATFORM_TENANT_MANAGE: 'platform.tenant.manage',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -151,6 +157,8 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionCode, string> = {
   [PERMISSIONS.ROLE_MANAGE]: 'Manage roles and permissions',
   [PERMISSIONS.SETTING_MANAGE]: 'Manage system settings',
   [PERMISSIONS.SELF_ACCESS]: 'Access the employee self-service portal',
+  [PERMISSIONS.PLATFORM_TENANT_READ]: 'View tenants across the platform',
+  [PERMISSIONS.PLATFORM_TENANT_MANAGE]: 'Manage tenants and their add-on entitlements',
 };
 
 export const ROLE_CODES = {

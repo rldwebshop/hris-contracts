@@ -105,3 +105,69 @@ export interface AttendanceTerminalProvider {
   parseIncomingEvent(payload: unknown): NormalizedKioskEvent;
   getDeviceInfo?(): Promise<DeviceInfo>;
 }
+
+/* --------------------------- Tenant kiosk settings -------------------------- */
+
+/**
+ * Per-tenant / per-branch kiosk configuration, part of the KIOSK_ATTENDANCE
+ * add-on. Omitting `branchId` targets the tenant-wide default; supplying one
+ * targets a branch override.
+ */
+export const kioskSettingUpdateSchema = z.object({
+  branchId: uuidSchema.optional().nullable(),
+  displayName: z.string().max(150).optional().nullable(),
+  qrEnabled: z.boolean().optional(),
+  faceEnabled: z.boolean().optional(),
+  /** Minimum cosine similarity for a face match (0..1). */
+  faceThreshold: z.number().min(0).max(1).optional().nullable(),
+  duplicateThresholdSeconds: z.number().int().min(0).max(3600).optional().nullable(),
+  config: z.record(z.string(), z.unknown()).optional().nullable(),
+});
+export type KioskSettingUpdateInput = z.infer<typeof kioskSettingUpdateSchema>;
+
+export const kioskSettingQuerySchema = z.object({
+  branchId: uuidSchema.optional(),
+});
+export type KioskSettingQuery = z.infer<typeof kioskSettingQuerySchema>;
+
+/** Effective kiosk configuration resolved for a branch (or the tenant default). */
+export interface KioskSettingView {
+  id: string | null;
+  branchId: string | null;
+  displayName: string | null;
+  /** Signed URL — kiosk logo falls back to the company logo when unset. */
+  logoUrl: string | null;
+  qrEnabled: boolean;
+  faceEnabled: boolean;
+  faceThreshold: number | null;
+  duplicateThresholdSeconds: number | null;
+  config: Record<string, unknown> | null;
+  /** Which level the effective values came from. */
+  scope: 'BRANCH' | 'TENANT';
+}
+
+/** Bootstrap query sent by a terminal on start-up to fetch its configuration. */
+export const kioskBootstrapQuerySchema = z.object({
+  deviceCode: z.string().min(1).max(64),
+});
+export type KioskBootstrapQuery = z.infer<typeof kioskBootstrapQuerySchema>;
+
+/**
+ * Everything a kiosk terminal needs at start-up: its tenant branding, branch,
+ * effective settings and the tenant's enabled features. Public route — the
+ * device identifies itself with its device code.
+ */
+export interface KioskBootstrap {
+  deviceCode: string;
+  deviceName: string;
+  company: {
+    id: string;
+    name: string;
+    brandColor: string | null;
+    logoUrl: string | null;
+  };
+  branch: { id: string; name: string } | null;
+  settings: KioskSettingView;
+  /** Enabled add-on features for the tenant (e.g. QR_CREDENTIALS). */
+  features: string[];
+}
