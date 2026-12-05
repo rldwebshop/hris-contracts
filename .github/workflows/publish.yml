@@ -1,80 +1,81 @@
-name: Publish @rldwebshop/contracts
-
-# Publishes this package to GitHub Packages so hris-api / hris-web / hris-kiosk
-# can depend on a versioned release instead of a workspace path.
-#
-# Bump `version` in package.json, commit, then push a matching tag (`vX.Y.Z`).
-
-on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  packages: write
-
-concurrency:
-  group: publish-${{ github.ref }}
-  cancel-in-progress: false
-
-jobs:
-  publish:
-    name: Build & publish
-    runs-on: ubuntu-latest
-    steps:
-      - name: Free runner disk space
-        run: |
-          set -euo pipefail
-          echo "Disk usage before cleanup:"; df -h /
-          sudo rm -rf \
-            /usr/local/lib/android \
-            /usr/share/dotnet \
-            /opt/ghc \
-            /usr/local/share/boost \
-            /opt/hostedtoolcache/CodeQL || true
-          docker image prune -af || true
-          echo "Disk usage after cleanup:"; df -h /
-
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          registry-url: https://npm.pkg.github.com
-          scope: '@rldwebshop'
-          cache: npm
-
-      - name: Install (deterministic)
-        run: npm ci --no-audit --no-fund
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
-
-      - name: Check if version is already published
-        id: check-version
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          NAME=$(node -p "require('./package.json').name")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          # Returns 0 if the version exists, 1 otherwise
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish
-        if: steps.check-version.outputs.exists == 'false'
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+# DISABLED for now — local testing only. Remove the leading '# ' to re-enable.
+# name: Publish @rldwebshop/contracts
+# 
+# # Publishes this package to GitHub Packages so hris-api / hris-web / hris-kiosk
+# # can depend on a versioned release instead of a workspace path.
+# #
+# # Bump `version` in package.json, commit, then push a matching tag (`vX.Y.Z`).
+# 
+# on:
+#   push:
+#     tags:
+#       - 'v*'
+#   workflow_dispatch:
+# 
+# permissions:
+#   contents: read
+#   packages: write
+# 
+# concurrency:
+#   group: publish-${{ github.ref }}
+#   cancel-in-progress: false
+# 
+# jobs:
+#   publish:
+#     name: Build & publish
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Free runner disk space
+#         run: |
+#           set -euo pipefail
+#           echo "Disk usage before cleanup:"; df -h /
+#           sudo rm -rf \
+#             /usr/local/lib/android \
+#             /usr/share/dotnet \
+#             /opt/ghc \
+#             /usr/local/share/boost \
+#             /opt/hostedtoolcache/CodeQL || true
+#           docker image prune -af || true
+#           echo "Disk usage after cleanup:"; df -h /
+# 
+#       - name: Checkout
+#         uses: actions/checkout@v4
+# 
+#       - name: Set up Node.js
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version-file: .nvmrc
+#           registry-url: https://npm.pkg.github.com
+#           scope: '@rldwebshop'
+#           cache: npm
+# 
+#       - name: Install (deterministic)
+#         run: npm ci --no-audit --no-fund
+# 
+#       - name: Typecheck
+#         run: npm run typecheck
+# 
+#       - name: Build
+#         run: npm run build
+# 
+#       - name: Check if version is already published
+#         id: check-version
+#         run: |
+#           VERSION=$(node -p "require('./package.json').version")
+#           NAME=$(node -p "require('./package.json').name")
+#           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+#           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+#           # Returns 0 if the version exists, 1 otherwise
+#           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+#             echo "exists=true" >> "$GITHUB_OUTPUT"
+#           else
+#             echo "exists=false" >> "$GITHUB_OUTPUT"
+#           fi
+#         env:
+#           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+# 
+#       - name: Publish
+#         if: steps.check-version.outputs.exists == 'false'
+#         run: npm publish
+#         env:
+#           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
