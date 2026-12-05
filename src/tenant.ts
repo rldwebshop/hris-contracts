@@ -84,6 +84,8 @@ export interface TenantSummary {
   name: string;
   legalName: string | null;
   tin: string | null;
+  contactEmail: string | null;
+  country: string;
   status: string;
   timezone: string;
   currency: string;

@@ -16,3 +16,4 @@ export * from './audit';
 export * from './notification';
 export * from './billing';
 export * from './marketing';
+export * from './onboarding';

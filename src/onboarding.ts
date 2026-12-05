@@ -1,0 +1,39 @@
+import { z } from 'zod';
+import type { AuthUser } from './auth';
+
+/* ---------------------------- Company onboarding --------------------------- */
+
+/**
+ * Public self-service company registration. A visitor signs up a new tenant:
+ * the API provisions the Company, its first company-administrator user and a
+ * default branch, starts a trial subscription and signs the administrator in.
+ * The password policy mirrors {@link resetPasswordSchema}.
+ */
+export const companyRegistrationSchema = z
+  .object({
+    companyName: z.string().trim().min(2).max(160),
+    companyContactEmail: z.string().email().max(200),
+    country: z.string().trim().length(2).toUpperCase().default('PH'),
+    timezone: z.string().trim().min(1).max(64).default('Asia/Manila'),
+    adminFullName: z.string().trim().min(2).max(120),
+    adminEmail: z.string().email().max(255),
+    password: z
+      .string()
+      .min(10, 'Password must be at least 10 characters')
+      .max(200)
+      .regex(/[A-Z]/, 'Must include an uppercase letter')
+      .regex(/[a-z]/, 'Must include a lowercase letter')
+      .regex(/[0-9]/, 'Must include a number'),
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+export type CompanyRegistrationInput = z.infer<typeof companyRegistrationSchema>;
+
+/** Result of a successful company registration. */
+export interface CompanyRegistrationResult {
+  company: { id: string; code: string; name: string };
+  user: AuthUser;
+}
