@@ -16,3 +16,23 @@ export const marketingLeadCreateSchema = z.object({
   message: z.string().max(2000).optional(),
 });
 export type MarketingLeadCreateInput = z.infer<typeof marketingLeadCreateSchema>;
+
+/* --------------------------------- Plans ---------------------------------- */
+
+/**
+ * Marketing-facing pricing plan rendered by the public website's pricing page.
+ * `priceMonthly` is the price per active employee per month; null marks a
+ * "custom"/enterprise plan that is quoted on request.
+ */
+export const marketingPlanSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  priceMonthly: z.number().nullable(),
+  currency: z.string(),
+  unit: z.string(),
+  description: z.string(),
+  featured: z.boolean(),
+  features: z.array(z.string()),
+  cta: z.string(),
+});
+export type MarketingPlan = z.infer<typeof marketingPlanSchema>;
