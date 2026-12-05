@@ -90,6 +90,11 @@ export const PERMISSIONS = {
   // routes even if they hold a role that happens to grant the permission.
   PLATFORM_TENANT_READ: 'platform.tenant.read',
   PLATFORM_TENANT_MANAGE: 'platform.tenant.manage',
+  PLATFORM_BILLING_READ: 'platform.billing.read',
+  PLATFORM_BILLING_MANAGE: 'platform.billing.manage',
+
+  // Tenant billing self-view (plan, seat usage) — granted to tenant admins.
+  BILLING_READ: 'billing.read',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -159,6 +164,9 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionCode, string> = {
   [PERMISSIONS.SELF_ACCESS]: 'Access the employee self-service portal',
   [PERMISSIONS.PLATFORM_TENANT_READ]: 'View tenants across the platform',
   [PERMISSIONS.PLATFORM_TENANT_MANAGE]: 'Manage tenants and their add-on entitlements',
+  [PERMISSIONS.PLATFORM_BILLING_READ]: 'View plans and tenant subscriptions',
+  [PERMISSIONS.PLATFORM_BILLING_MANAGE]: 'Manage plans and tenant subscriptions',
+  [PERMISSIONS.BILLING_READ]: 'View the company plan, seats and usage',
 };
 
 export const ROLE_CODES = {
