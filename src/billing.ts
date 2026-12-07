@@ -102,6 +102,17 @@ export interface SubscriptionView {
 }
 
 /**
+ * A hosted checkout session the browser is redirected to so the tenant can
+ * enter payment details. `url` points at the payment provider's hosted page;
+ * the subscription is only flipped to ACTIVE once the provider's webhook
+ * confirms payment.
+ */
+export interface CheckoutSessionView {
+  provider: BillingProviderCode;
+  url: string;
+}
+
+/**
  * Tenant-facing billing overview: the contracted plan, the metered seat count
  * and an estimated amount for the current period. Estimates are informational —
  * the product owner invoices on the authoritative provider record.
@@ -126,4 +137,6 @@ export interface TenantBillingView {
   currentPeriodStart: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  /** True when a payment provider is configured, so self-service checkout is offered. */
+  paymentConfigured: boolean;
 }

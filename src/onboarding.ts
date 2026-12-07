@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth';
-import type { BillingInterval } from './billing';
+import type { BillingInterval, BillingProviderCode } from './billing';
 import type { FeatureCode } from './tenant';
 
 /* ---------------------------- Company onboarding --------------------------- */
@@ -16,6 +16,17 @@ export interface PublicPlanView {
   billingInterval: BillingInterval;
   features: FeatureCode[];
   sortOrder: number;
+}
+
+/**
+ * Public onboarding configuration, read before the visitor commits. Tells the
+ * registration wizard which payment path to present: a hosted checkout when the
+ * provider is configured, otherwise the free-trial-only flow.
+ */
+export interface OnboardingConfigView {
+  paymentProvider: BillingProviderCode;
+  /** True when the payment provider has the credentials it needs to run checkout. */
+  paymentConfigured: boolean;
 }
 
 /**
