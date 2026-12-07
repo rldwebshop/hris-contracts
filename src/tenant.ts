@@ -66,6 +66,34 @@ export const FEATURE_DESCRIPTIONS: Record<FeatureCode, string> = {
   [FEATURE_CODES.DEDICATED_MANAGER]: 'Dedicated account manager',
 };
 
+/**
+ * Short, human-readable label for each feature. Used wherever an entitlement is
+ * shown to a person — the marketing pricing page and the platform feature
+ * catalogue — rather than the raw SCREAMING_CASE code.
+ */
+export const FEATURE_NAMES: Record<FeatureCode, string> = {
+  [FEATURE_CODES.EMPLOYEE_MANAGEMENT]: 'Employee management',
+  [FEATURE_CODES.ATTENDANCE_TRACKING]: 'Attendance tracking',
+  [FEATURE_CODES.LEAVE_MANAGEMENT]: 'Leave management',
+  [FEATURE_CODES.PAYROLL]: 'Philippine payroll',
+  [FEATURE_CODES.SELF_SERVICE_PORTAL]: 'Self-service portal',
+  [FEATURE_CODES.SCHEDULING]: 'Scheduling',
+  [FEATURE_CODES.ADVANCED_REPORTS]: 'Advanced reports',
+  [FEATURE_CODES.AUDIT_LOG]: 'Audit log',
+  [FEATURE_CODES.OFFLINE_ATTENDANCE]: 'Offline attendance',
+  [FEATURE_CODES.MULTI_BRANCH]: 'Multi-branch',
+  [FEATURE_CODES.KIOSK_ATTENDANCE]: 'Kiosk attendance',
+  [FEATURE_CODES.QR_CREDENTIALS]: 'QR credentials',
+  [FEATURE_CODES.FACE_RECOGNITION]: 'Face recognition',
+  [FEATURE_CODES.SSO]: 'Single sign-on (SSO)',
+  [FEATURE_CODES.API_ACCESS]: 'API access',
+  [FEATURE_CODES.CUSTOM_BRANDING]: 'Custom branding',
+  [FEATURE_CODES.CUSTOM_DOMAIN]: 'Custom domain',
+  [FEATURE_CODES.EMAIL_SUPPORT]: 'Email support',
+  [FEATURE_CODES.PRIORITY_SUPPORT]: 'Priority support',
+  [FEATURE_CODES.DEDICATED_MANAGER]: 'Dedicated account manager',
+};
+
 export const featureCodeSchema = z.enum([
   FEATURE_CODES.EMPLOYEE_MANAGEMENT,
   FEATURE_CODES.ATTENDANCE_TRACKING,
