@@ -33,8 +33,19 @@ export interface KioskRegisteredResult {
   /**
    * Ready-to-use, device-scoped enrollment URL. Opening it on the terminal
    * auto-configures and bootstraps that exact device/tenant/branch — no manual
-   * settings entry. Embeds `deviceSecret`, so it is shown only once.
+   * settings entry. It embeds the device secret, which can be re-displayed at
+   * any time via `GET /kiosks/:id/enrollment`.
    */
+  enrollmentUrl: string;
+}
+
+/**
+ * A device's enrollment URL, retrievable at any time (not just once at
+ * registration). The terminal opens it to auto-configure itself.
+ */
+export interface KioskEnrollment {
+  deviceId: string;
+  deviceCode: string;
   enrollmentUrl: string;
 }
 
