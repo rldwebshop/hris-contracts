@@ -30,6 +30,12 @@ export interface KioskRegisteredResult {
   deviceCode: string;
   /** Device secret returned ONCE at registration; only its hash is stored. */
   deviceSecret: string;
+  /**
+   * Ready-to-use, device-scoped enrollment URL. Opening it on the terminal
+   * auto-configures and bootstraps that exact device/tenant/branch — no manual
+   * settings entry. Embeds `deviceSecret`, so it is shown only once.
+   */
+  enrollmentUrl: string;
 }
 
 /** Payload sent by a physical/simulated kiosk to POST /attendance/kiosk-events. */
@@ -146,18 +152,30 @@ export interface KioskSettingView {
   scope: 'BRANCH' | 'TENANT';
 }
 
-/** Bootstrap query sent by a terminal on start-up to fetch its configuration. */
-export const kioskBootstrapQuerySchema = z.object({
-  deviceCode: z.string().min(1).max(64),
-});
+/**
+ * Bootstrap query sent by a terminal on start-up to fetch its configuration.
+ * A terminal identifies itself either with its `deviceCode` (legacy) or with the
+ * `token` embedded in its unique enrollment URL — exactly one is required.
+ */
+export const kioskBootstrapQuerySchema = z
+  .object({
+    deviceCode: z.string().min(1).max(64).optional(),
+    /** Enrollment token from the per-device enrollment URL (the device secret). */
+    token: z.string().min(10).max(500).optional(),
+  })
+  .refine((value) => Boolean(value.token) || Boolean(value.deviceCode), {
+    message: 'Provide either a token or a deviceCode',
+    path: ['token'],
+  });
 export type KioskBootstrapQuery = z.infer<typeof kioskBootstrapQuerySchema>;
 
 /**
  * Everything a kiosk terminal needs at start-up: its tenant branding, branch,
  * effective settings and the tenant's enabled features. Public route — the
- * device identifies itself with its device code.
+ * device identifies itself with its device code or enrollment token.
  */
 export interface KioskBootstrap {
+  deviceId: string;
   deviceCode: string;
   deviceName: string;
   company: {
