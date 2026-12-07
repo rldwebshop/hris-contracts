@@ -35,19 +35,29 @@ export const ENTITLING_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
 /**
  * Payment provider that holds the subscription. MANUAL is the built-in
  * provider: the product owner invoices the tenant out-of-band and records the
- * subscription directly. STRIPE and PAYMONGO are pluggable adapters that only
- * activate when their credentials are configured.
+ * subscription directly. The hosted payment gateways are pluggable adapters
+ * that activate only when their credentials are configured.
  */
-export const billingProviderSchema = z.enum(['MANUAL', 'STRIPE', 'PAYMONGO']);
+export const billingProviderSchema = z.enum([
+  'MANUAL',
+  'STRIPE',
+  'PAYMONGO',
+  'PAYPAL',
+  'NOWPAYMENTS',
+]);
 export type BillingProviderCode = z.infer<typeof billingProviderSchema>;
 
 /**
  * Payment methods the self-service checkout can present. CARD is a card
  * payment (Stripe, or PayMongo when Stripe is not configured); GCASH and MAYA
- * are Philippine e-wallets fulfilled through PayMongo.
+ * are Philippine e-wallets fulfilled through PayMongo. PAYPAL and CRYPTO use
+ * PayPal Checkout and NOWPayments hosted invoices.
  */
-export const paymentMethodSchema = z.enum(['CARD', 'GCASH', 'MAYA']);
+export const paymentMethodSchema = z.enum(['CARD', 'GCASH', 'MAYA', 'PAYPAL', 'CRYPTO']);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+
+/** Canonical payment-method list, in the order checkout presents them. */
+export const paymentMethods: readonly PaymentMethod[] = paymentMethodSchema.options;
 
 /** A payment option the checkout can offer, with the provider that fulfils it. */
 export interface PaymentMethodOption {
@@ -55,11 +65,36 @@ export interface PaymentMethodOption {
   provider: BillingProviderCode;
 }
 
+/**
+ * A payment method as shown in the platform console. `provider` is the gateway
+ * that fulfils the method once it holds credentials (null when unconfigured),
+ * and `enabled` is whether the platform owner has switched it on. Checkout only
+ * offers a method when it is enabled and its provider is configured.
+ */
+export interface PaymentMethodConfigView {
+  method: PaymentMethod;
+  provider: BillingProviderCode | null;
+  enabled: boolean;
+}
+
+/** Body for switching a single payment method on or off. */
+export const paymentMethodConfigUpdateSchema = z.object({
+  enabled: z.boolean(),
+});
+export type PaymentMethodConfigUpdateInput = z.infer<typeof paymentMethodConfigUpdateSchema>;
+
 /** Body for starting a hosted checkout: which method the tenant chose. */
 export const checkoutRequestSchema = z.object({
   method: paymentMethodSchema.default('CARD'),
 });
 export type CheckoutRequestInput = z.infer<typeof checkoutRequestSchema>;
+
+/** Body for a paid self-service upgrade checkout. */
+export const upgradeCheckoutRequestSchema = z.object({
+  planId: uuidSchema,
+  method: paymentMethodSchema,
+});
+export type UpgradeCheckoutRequestInput = z.infer<typeof upgradeCheckoutRequestSchema>;
 
 /* ---------------------------------- Plans ---------------------------------- */
 

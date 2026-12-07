@@ -9,6 +9,9 @@ export const companyUpdateSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   legalName: z.string().max(250).optional().nullable(),
   tin: z.string().max(32).optional().nullable(),
+  address: z.string().max(500).optional().nullable(),
+  contactEmail: z.string().email().max(255).optional().nullable().or(z.literal('')),
+  contactPhone: z.string().max(50).optional().nullable(),
   timezone: z.string().max(64).optional(),
   currency: z.string().length(3).optional(),
   /** Tenant brand accent colour as a hex value, e.g. "#0ea5e9". */

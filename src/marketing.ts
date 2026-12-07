@@ -34,6 +34,7 @@ export const marketingPlanSchema = z.object({
   unit: z.string(),
   description: z.string(),
   employeeLimit: z.number().nullable(),
+  trialDays: z.number().int().nonnegative().nullable(),
   supportLevel: z.string().nullable(),
   featured: z.boolean(),
   features: z.array(z.string()),

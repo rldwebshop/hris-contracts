@@ -89,7 +89,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 0,
     adminLimit: 2,
     supportLevel: 'Community',
-    trialDays: 15,
+    trialDays: 14,
     features: [...CORE_HR, FEATURE_CODES.EMAIL_SUPPORT],
     isActive: true,
     isArchived: false,
@@ -108,7 +108,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 1,
     adminLimit: 3,
     supportLevel: 'Email',
-    trialDays: 15,
+    trialDays: null,
     features: [...CORE_HR, FEATURE_CODES.EMAIL_SUPPORT, FEATURE_CODES.LEAVE_MANAGEMENT, FEATURE_CODES.SCHEDULING],
     isActive: true,
     isArchived: false,
@@ -127,7 +127,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 3,
     adminLimit: 5,
     supportLevel: 'Email',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.EMAIL_SUPPORT,
@@ -156,7 +156,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 10,
     adminLimit: 10,
     supportLevel: 'Priority',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.LEAVE_MANAGEMENT,
@@ -187,7 +187,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 25,
     adminLimit: 20,
     supportLevel: 'Priority',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.LEAVE_MANAGEMENT,
@@ -221,7 +221,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 50,
     adminLimit: 40,
     supportLevel: 'Priority',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.LEAVE_MANAGEMENT,
@@ -256,7 +256,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: 100,
     adminLimit: 100,
     supportLevel: 'Dedicated',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.LEAVE_MANAGEMENT,
@@ -293,7 +293,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
     kioskLimit: null,
     adminLimit: null,
     supportLevel: 'Dedicated',
-    trialDays: 15,
+    trialDays: null,
     features: [
       ...CORE_HR,
       FEATURE_CODES.LEAVE_MANAGEMENT,

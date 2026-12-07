@@ -30,20 +30,22 @@ export interface PublicPlanView {
 /**
  * Public onboarding configuration, read before the visitor commits. Tells the
  * registration wizard which payment options to present: the configured
- * providers' methods when available, otherwise the free-trial-only flow.
+ * providers' methods when available. The Free plan trial is independent of
+ * payment-provider availability; paid plans require checkout.
  */
 export interface OnboardingConfigView {
   /** True when at least one payment provider is configured for checkout. */
   paymentConfigured: boolean;
-  /** Payment options to offer; empty falls back to the trial-only flow. */
+  /** Payment options to offer; empty means only plans with a trial can proceed. */
   methods: PaymentMethodOption[];
 }
 
 /**
  * Public self-service company registration. A visitor signs up a new tenant:
  * the API provisions the Company, its first company-administrator user and a
- * default branch, starts a trial subscription on the selected plan and signs
- * the administrator in. The password policy mirrors {@link resetPasswordSchema}.
+ * default branch, starts a trial only if the selected plan offers one, and
+ * signs the administrator in. Paid plans remain suspended until payment.
+ * The password policy mirrors {@link resetPasswordSchema}.
  */
 export const companyRegistrationSchema = z
   .object({
@@ -51,6 +53,7 @@ export const companyRegistrationSchema = z
     companyContactEmail: z.string().email().max(200),
     country: z.string().trim().length(2).toUpperCase().default('PH'),
     timezone: z.string().trim().min(1).max(64).default('Asia/Manila'),
+    currency: z.string().trim().length(3).toUpperCase().default('PHP'),
     adminFullName: z.string().trim().min(2).max(120),
     adminEmail: z.string().email().max(255),
     password: z
