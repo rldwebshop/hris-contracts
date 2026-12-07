@@ -100,3 +100,17 @@ export interface LeaveCalendarEntry {
   days: string;
   status: string;
 }
+
+/** Holiday shown on the employee leave calendar. */
+export interface LeaveCalendarHoliday {
+  id: string;
+  name: string;
+  date: string;
+  type: 'REGULAR' | 'SPECIAL_NON_WORKING' | 'SPECIAL_WORKING';
+}
+
+/** Combined view of the employee's own leave and company holidays for a date range. */
+export interface LeaveMeCalendarView {
+  requests: LeaveCalendarEntry[];
+  holidays: LeaveCalendarHoliday[];
+}
