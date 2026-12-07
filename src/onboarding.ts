@@ -1,13 +1,28 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth';
+import type { BillingInterval } from './billing';
+import type { FeatureCode } from './tenant';
 
 /* ---------------------------- Company onboarding --------------------------- */
+
+/** A plan as shown in the public registration flow (no sensitive fields). */
+export interface PublicPlanView {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  currency: string;
+  pricePerSeat: number;
+  billingInterval: BillingInterval;
+  features: FeatureCode[];
+  sortOrder: number;
+}
 
 /**
  * Public self-service company registration. A visitor signs up a new tenant:
  * the API provisions the Company, its first company-administrator user and a
- * default branch, starts a trial subscription and signs the administrator in.
- * The password policy mirrors {@link resetPasswordSchema}.
+ * default branch, starts a trial subscription on the selected plan and signs
+ * the administrator in. The password policy mirrors {@link resetPasswordSchema}.
  */
 export const companyRegistrationSchema = z
   .object({
@@ -25,6 +40,8 @@ export const companyRegistrationSchema = z
       .regex(/[a-z]/, 'Must include a lowercase letter')
       .regex(/[0-9]/, 'Must include a number'),
     confirmPassword: z.string(),
+    /** The plan the tenant is subscribing to. */
+    planId: z.string().uuid(),
   })
   .refine((v) => v.password === v.confirmPassword, {
     message: 'Passwords do not match',
