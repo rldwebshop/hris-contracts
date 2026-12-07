@@ -7,14 +7,30 @@ import { featureCodeSchema, type FeatureCode } from './tenant';
 export const billingIntervalSchema = z.enum(['MONTHLY', 'ANNUAL']);
 export type BillingInterval = z.infer<typeof billingIntervalSchema>;
 
+/**
+ * Lifecycle of a tenant subscription. GRACE_PERIOD follows a failed renewal
+ * (the tenant keeps access until `graceEndsAt`); SUSPENDED revokes access;
+ * EXPIRED is terminal for a lapsed subscription.
+ */
 export const subscriptionStatusSchema = z.enum([
   'TRIALING',
   'ACTIVE',
   'PAST_DUE',
+  'GRACE_PERIOD',
+  'SUSPENDED',
   'PAUSED',
   'CANCELED',
+  'EXPIRED',
 ]);
 export type SubscriptionStatus = z.infer<typeof subscriptionStatusSchema>;
+
+/** Statuses under which a subscription still entitles the tenant to features. */
+export const ENTITLING_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
+  'TRIALING',
+  'ACTIVE',
+  'PAST_DUE',
+  'GRACE_PERIOD',
+];
 
 /**
  * Payment provider that holds the subscription. MANUAL is the built-in
@@ -47,17 +63,36 @@ export type CheckoutRequestInput = z.infer<typeof checkoutRequestSchema>;
 
 /* ---------------------------------- Plans ---------------------------------- */
 
+/**
+ * A plan is a flat-priced commercial package. Published prices are global list
+ * prices in the base currency (USD); the tenant is charged in its own currency
+ * after an FX conversion at payment time. Capacity limits (employee/branch/
+ * kiosk/admin) are enforced server-side — null means unlimited (custom plans).
+ */
 export const planUpsertSchema = z.object({
   code: z.string().trim().min(1).max(40),
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(400).optional().nullable(),
-  currency: z.string().length(3).default('PHP'),
-  /** Base price charged per active-employee seat for the billing interval. */
-  pricePerSeat: z.number().nonnegative(),
-  billingInterval: billingIntervalSchema.default('MONTHLY'),
-  /** Add-on features included in the plan, granted to the tenant on subscribe. */
+  currency: z.string().length(3).default('USD'),
+  /** Flat list price per month in the base currency; null = "contact sales". */
+  basePriceMonthly: z.number().nonnegative().nullable().optional(),
+  /** Flat list price per year in the base currency; null = no annual option. */
+  basePriceAnnual: z.number().nonnegative().nullable().optional(),
+  /** Advertised annual saving, e.g. 16.67 for ~2 months free. */
+  annualDiscountPct: z.number().min(0).max(100).nullable().optional(),
+  /** Included employee capacity; null = unlimited. */
+  employeeLimit: z.number().int().nonnegative().nullable().optional(),
+  branchLimit: z.number().int().nonnegative().nullable().optional(),
+  kioskLimit: z.number().int().nonnegative().nullable().optional(),
+  adminLimit: z.number().int().nonnegative().nullable().optional(),
+  /** Support tier label (e.g. "Email", "Priority", "Dedicated"). */
+  supportLevel: z.string().trim().max(60).nullable().optional(),
+  /** Free-trial length offered on self-service signup, in days. */
+  trialDays: z.number().int().nonnegative().nullable().optional(),
+  /** Feature codes bundled in the plan, granted to the tenant on subscribe. */
   features: z.array(featureCodeSchema).default([]),
   isActive: z.boolean().default(true),
+  isArchived: z.boolean().default(false),
   sortOrder: z.number().int().default(0),
 });
 export type PlanUpsertInput = z.infer<typeof planUpsertSchema>;
@@ -70,11 +105,22 @@ export interface PlanView {
   code: string;
   name: string;
   description: string | null;
+  /** Base listing currency — global USD. */
   currency: string;
-  pricePerSeat: number;
-  billingInterval: BillingInterval;
+  basePriceMonthly: number | null;
+  basePriceAnnual: number | null;
+  annualDiscountPct: number | null;
+  employeeLimit: number | null;
+  branchLimit: number | null;
+  kioskLimit: number | null;
+  adminLimit: number | null;
+  supportLevel: string | null;
+  trialDays: number | null;
   features: FeatureCode[];
   isActive: boolean;
+  isArchived: boolean;
+  /** Monotonic version, bumped on each published pricing change. */
+  version: number;
   sortOrder: number;
   /** Number of tenants currently subscribed to this plan. */
   subscriberCount: number;
@@ -86,14 +132,17 @@ export interface PlanView {
 
 export const subscriptionUpsertSchema = z.object({
   planId: uuidSchema,
-  /** Contracted seats; null means metered — bill the active-employee count. */
+  /** Contracted employee capacity; null = use the plan's default cap. */
   seats: z.number().int().nonnegative().nullable().optional(),
   status: subscriptionStatusSchema.optional(),
   provider: billingProviderSchema.optional(),
   billingInterval: billingIntervalSchema.optional(),
+  /** Currency the tenant is billed in (FX-converted from the USD list price). */
+  chargedCurrency: z.string().length(3).optional(),
   trialEndsAt: z.string().datetime().nullable().optional(),
   currentPeriodStart: z.string().datetime().nullable().optional(),
   currentPeriodEnd: z.string().datetime().nullable().optional(),
+  graceEndsAt: z.string().datetime().nullable().optional(),
   cancelAtPeriodEnd: z.boolean().optional(),
 });
 export type SubscriptionUpsertInput = z.infer<typeof subscriptionUpsertSchema>;
@@ -105,16 +154,24 @@ export interface SubscriptionView {
   planCode: string;
   planName: string;
   status: SubscriptionStatus;
-  /** Contracted seats, or null when the plan is billed on actual usage. */
+  /** Contracted employee capacity, or null when the plan cap applies. */
   seats: number | null;
   billingInterval: BillingInterval;
   provider: BillingProviderCode;
   /** True when the selected provider has the credentials it needs. */
   providerConfigured: boolean;
   providerSubscriptionId: string | null;
+  /** Currency the tenant is billed in (base pricing is USD). */
+  chargedCurrency: string;
+  /** List price for the term in base USD, before add-ons/discounts. */
+  baseAmountUsd: number;
+  addonAmountUsd: number;
+  discountAmountUsd: number;
   trialEndsAt: string | null;
   currentPeriodStart: string | null;
   currentPeriodEnd: string | null;
+  /** End of the collection grace window when PAST_DUE / GRACE_PERIOD. */
+  graceEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
   canceledAt: string | null;
   createdAt: string;
@@ -134,32 +191,219 @@ export interface CheckoutSessionView {
 }
 
 /**
- * Tenant-facing billing overview: the contracted plan, the metered seat count
- * and an estimated amount for the current period. Estimates are informational —
- * the product owner invoices on the authoritative provider record.
+ * Tenant-facing billing overview: the contracted plan, capacity usage against
+ * the plan limits, and the period total quoted in both the base currency (USD)
+ * and the tenant's charged currency. The USD list price is converted at the
+ * current FX rate; the actual amount is authoritative on the provider record.
  */
 export interface TenantBillingView {
   planId: string | null;
   planCode: string | null;
   planName: string | null;
+  /** Base listing currency — global USD. */
   currency: string;
-  pricePerSeat: number;
   billingInterval: BillingInterval;
   status: SubscriptionStatus | 'NONE';
-  /** Contracted seats, or null when billed on metered usage. */
-  seats: number | null;
-  /** Active employees — the seat basis the tenant is metered on. */
+  /** Plan employee capacity; null = unlimited. */
+  employeeLimit: number | null;
+  branchLimit: number | null;
+  kioskLimit: number | null;
+  adminLimit: number | null;
+  /** Active employees — usage against `employeeLimit`. */
   activeEmployeeCount: number;
-  /** Seats actually billed this period: contracted seats, else active count. */
-  billableSeats: number;
-  /** Informational estimate: billableSeats × pricePerSeat. */
-  estimatedPeriodTotal: number;
+  /** USD list price for the current term, before add-ons/discounts. */
+  baseAmountUsd: number;
+  addonAmountUsd: number;
+  discountAmountUsd: number;
+  /** Net period total in base USD (base + add-ons − discount). */
+  periodTotalUsd: number;
+  /** Currency the tenant is charged in. */
+  chargedCurrency: string;
+  /** FX rate used (charged currency per 1 USD); null = same as base. */
+  fxRate: number | null;
+  /** Period total converted into the tenant's charged currency. */
+  periodTotalCharged: number;
   features: FeatureCode[];
   currentPeriodStart: string | null;
   currentPeriodEnd: string | null;
+  graceEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
   /** True when a payment provider is configured, so self-service checkout is offered. */
   paymentConfigured: boolean;
   /** Payment options currently available for self-service checkout. */
   paymentMethods: PaymentMethodOption[];
+}
+
+/* --------------------------- Configurable catalog -------------------------- */
+
+/** Feature catalogue entry, used by the plan editor and entitlements UI. */
+export interface FeatureCatalogView {
+  id: string;
+  code: FeatureCode;
+  name: string;
+  description: string | null;
+  category: string | null;
+  /** Whether the feature is metered by a numeric limit. */
+  hasLimit: boolean;
+  defaultLimit: number | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+/** A purchasable add-on available to tenants on top of their plan. */
+export interface AddonCatalogView {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  currency: string;
+  priceMonthly: number;
+  priceAnnual: number | null;
+  billingInterval: BillingInterval;
+  /** Feature codes unlocked by this add-on. */
+  featureCodes: FeatureCode[];
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export const discountTypeSchema = z.enum(['PERCENTAGE', 'FLAT']);
+export type DiscountType = z.infer<typeof discountTypeSchema>;
+
+/**
+ * A configurable discount rule. `maxSelfServePct` is the largest percentage a
+ * sales rep may apply without approval; a higher discount requires approval.
+ */
+export interface DiscountRuleView {
+  id: string;
+  code: string;
+  name: string;
+  type: DiscountType;
+  /** Percent (e.g. 15) or flat base-currency amount, per `type`. */
+  value: number;
+  maxSelfServePct: number | null;
+  isActive: boolean;
+  validFrom: string | null;
+  validUntil: string | null;
+}
+
+export interface DiscountRuleUpsertInput {
+  code: string;
+  name: string;
+  type: DiscountType;
+  value: number;
+  maxSelfServePct?: number | null;
+  isActive?: boolean;
+  validFrom?: string | null;
+  validUntil?: string | null;
+}
+
+/** FX rate used to convert the global USD list price into a tenant currency. */
+export interface CurrencyRateView {
+  id: string;
+  code: string;
+  /** Units of this currency per 1 USD. */
+  ratePerUsd: number;
+  isActive: boolean;
+}
+
+export interface CurrencyRateUpsertInput {
+  code: string;
+  ratePerUsd: number;
+  isActive?: boolean;
+}
+
+/* --------------------------- Subscription details -------------------------- */
+
+/** A purchased add-on on a tenant subscription. */
+export interface SubscriptionAddonView {
+  id: string;
+  addonId: string;
+  addonCode: string;
+  addonName: string;
+  quantity: number;
+  /** Locked unit price at purchase, in base USD. */
+  unitPrice: number;
+  status: string;
+  activatedAt: string;
+  canceledAt: string | null;
+}
+
+/** A single line item on a subscription (plan fee, add-on, or discount). */
+export interface SubscriptionItemView {
+  id: string;
+  /** PLAN | ADDON | DISCOUNT */
+  kind: string;
+  code: string;
+  description: string | null;
+  quantity: number;
+  unitAmount: number;
+  amount: number;
+  currency: string;
+}
+
+/** Point-in-time snapshot of a tenant's usage against plan limits. */
+export interface SubscriptionUsageSnapshotView {
+  id: string;
+  periodStart: string;
+  periodEnd: string;
+  activeEmployees: number;
+  totalUsers: number;
+  branchCount: number;
+  kioskCount: number;
+  createdAt: string;
+}
+
+/** An immutable subscription lifecycle event for a tenant. */
+export interface SubscriptionHistoryView {
+  id: string;
+  /** CREATED | UPGRADED | DOWNGRADED | RENEWED | SUSPENDED | ... */
+  eventType: string;
+  fromPlanId: string | null;
+  toPlanId: string | null;
+  summary: string | null;
+  actorUserId: string | null;
+  createdAt: string;
+}
+
+/** A line item on an invoice-style billing record. */
+export interface BillingLineItem {
+  kind: string;
+  code: string;
+  description: string | null;
+  quantity: number;
+  unitAmount: number;
+  amount: number;
+}
+
+/** An invoice-style billing record for a tenant. */
+export interface BillingRecordView {
+  id: string;
+  number: string;
+  /** DRAFT | ISSUED | PAID | VOID */
+  status: string;
+  subtotalUsd: number;
+  discountUsd: number;
+  totalUsd: number;
+  chargedCurrency: string;
+  chargedTotal: number;
+  fxRate: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  issuedAt: string | null;
+  paidAt: string | null;
+  dueAt: string | null;
+  lineItems: BillingLineItem[];
+  createdAt: string;
+}
+
+/** A recorded payment against a billing record (manual or gateway). */
+export interface PaymentRecordView {
+  id: string;
+  billingRecordId: string | null;
+  provider: BillingProviderCode;
+  amount: number;
+  currency: string;
+  status: string;
+  reference: string | null;
+  paidAt: string;
 }

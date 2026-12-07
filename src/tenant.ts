@@ -4,16 +4,38 @@ import { paginationQuerySchema } from './common';
 /* --------------------------- Feature entitlements --------------------------- */
 
 /**
- * Add-on features a tenant can be entitled to. None of these are part of the
- * base HRIS plan: the kiosk attendance suite is sold on top. Gating is
- * server-authoritative — the API exposes the tenant's enabled features on
- * /auth/me and enforces them per-route with @RequiresFeature(); the frontend
- * only uses the list to hide controls the tenant has not paid for.
+ * Configurable entitlements a tenant can be granted by a plan, an add-on, or
+ * manual platform grant. Gating is server-authoritative — the API exposes the
+ * tenant's enabled features on /auth/me and enforces them per-route with
+ * @RequireFeature(); the frontend only uses the list to hide controls the
+ * tenant has not paid for.
  */
 export const FEATURE_CODES = {
+  // Core HR (bundled in paid plans)
+  EMPLOYEE_MANAGEMENT: 'EMPLOYEE_MANAGEMENT',
+  ATTENDANCE_TRACKING: 'ATTENDANCE_TRACKING',
+  LEAVE_MANAGEMENT: 'LEAVE_MANAGEMENT',
+  PAYROLL: 'PAYROLL',
+  SELF_SERVICE_PORTAL: 'SELF_SERVICE_PORTAL',
+  SCHEDULING: 'SCHEDULING',
+  // Advanced
+  ADVANCED_REPORTS: 'ADVANCED_REPORTS',
+  AUDIT_LOG: 'AUDIT_LOG',
+  OFFLINE_ATTENDANCE: 'OFFLINE_ATTENDANCE',
+  MULTI_BRANCH: 'MULTI_BRANCH',
+  // Kiosk capture / add-ons
   KIOSK_ATTENDANCE: 'KIOSK_ATTENDANCE',
   QR_CREDENTIALS: 'QR_CREDENTIALS',
   FACE_RECOGNITION: 'FACE_RECOGNITION',
+  // Enterprise
+  SSO: 'SSO',
+  API_ACCESS: 'API_ACCESS',
+  CUSTOM_BRANDING: 'CUSTOM_BRANDING',
+  CUSTOM_DOMAIN: 'CUSTOM_DOMAIN',
+  // Support tiers
+  EMAIL_SUPPORT: 'EMAIL_SUPPORT',
+  PRIORITY_SUPPORT: 'PRIORITY_SUPPORT',
+  DEDICATED_MANAGER: 'DEDICATED_MANAGER',
 } as const;
 
 export type FeatureCode = (typeof FEATURE_CODES)[keyof typeof FEATURE_CODES];
@@ -21,19 +43,59 @@ export type FeatureCode = (typeof FEATURE_CODES)[keyof typeof FEATURE_CODES];
 export const ALL_FEATURES: FeatureCode[] = Object.values(FEATURE_CODES);
 
 export const FEATURE_DESCRIPTIONS: Record<FeatureCode, string> = {
+  [FEATURE_CODES.EMPLOYEE_MANAGEMENT]: 'Employee records, documents and org structure',
+  [FEATURE_CODES.ATTENDANCE_TRACKING]: 'Attendance, shifts and daily time records',
+  [FEATURE_CODES.LEAVE_MANAGEMENT]: 'Leave types, balances and requests',
+  [FEATURE_CODES.PAYROLL]: 'Philippine payroll runs and payslips',
+  [FEATURE_CODES.SELF_SERVICE_PORTAL]: 'Employee self-service portal',
+  [FEATURE_CODES.SCHEDULING]: 'Scheduling, shifts and work calendars',
+  [FEATURE_CODES.ADVANCED_REPORTS]: 'Advanced reports and analytics',
+  [FEATURE_CODES.AUDIT_LOG]: 'Audit trail and compliance log',
+  [FEATURE_CODES.OFFLINE_ATTENDANCE]: 'Offline attendance capture and sync',
+  [FEATURE_CODES.MULTI_BRANCH]: 'Multi-branch and multi-company structure',
   [FEATURE_CODES.KIOSK_ATTENDANCE]:
     'Kiosk attendance suite — device management and punch capture',
   [FEATURE_CODES.QR_CREDENTIALS]: 'Employee QR credentials for kiosk punch-in',
   [FEATURE_CODES.FACE_RECOGNITION]: 'Employee face recognition for kiosk punch-in',
+  [FEATURE_CODES.SSO]: 'Single sign-on',
+  [FEATURE_CODES.API_ACCESS]: 'API access and integrations',
+  [FEATURE_CODES.CUSTOM_BRANDING]: 'Custom branding (logo, colours)',
+  [FEATURE_CODES.CUSTOM_DOMAIN]: 'Custom domain',
+  [FEATURE_CODES.EMAIL_SUPPORT]: 'Email support',
+  [FEATURE_CODES.PRIORITY_SUPPORT]: 'Priority support',
+  [FEATURE_CODES.DEDICATED_MANAGER]: 'Dedicated account manager',
 };
 
 export const featureCodeSchema = z.enum([
+  FEATURE_CODES.EMPLOYEE_MANAGEMENT,
+  FEATURE_CODES.ATTENDANCE_TRACKING,
+  FEATURE_CODES.LEAVE_MANAGEMENT,
+  FEATURE_CODES.PAYROLL,
+  FEATURE_CODES.SELF_SERVICE_PORTAL,
+  FEATURE_CODES.SCHEDULING,
+  FEATURE_CODES.ADVANCED_REPORTS,
+  FEATURE_CODES.AUDIT_LOG,
+  FEATURE_CODES.OFFLINE_ATTENDANCE,
+  FEATURE_CODES.MULTI_BRANCH,
   FEATURE_CODES.KIOSK_ATTENDANCE,
   FEATURE_CODES.QR_CREDENTIALS,
   FEATURE_CODES.FACE_RECOGNITION,
+  FEATURE_CODES.SSO,
+  FEATURE_CODES.API_ACCESS,
+  FEATURE_CODES.CUSTOM_BRANDING,
+  FEATURE_CODES.CUSTOM_DOMAIN,
+  FEATURE_CODES.EMAIL_SUPPORT,
+  FEATURE_CODES.PRIORITY_SUPPORT,
+  FEATURE_CODES.DEDICATED_MANAGER,
 ]);
 
-export const featureSourceSchema = z.enum(['MANUAL', 'SUBSCRIPTION', 'TRIAL', 'DEFAULT']);
+export const featureSourceSchema = z.enum([
+  'MANUAL',
+  'SUBSCRIPTION',
+  'TRIAL',
+  'DEFAULT',
+  'ADDON',
+]);
 export type FeatureSource = z.infer<typeof featureSourceSchema>;
 
 export const tenantFeatureUpsertSchema = z.object({

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth';
-import type { BillingInterval, PaymentMethodOption } from './billing';
+import type { PaymentMethodOption } from './billing';
 import type { FeatureCode } from './tenant';
 
 /* ---------------------------- Company onboarding --------------------------- */
@@ -11,9 +11,18 @@ export interface PublicPlanView {
   code: string;
   name: string;
   description: string | null;
+  /** Base listing currency — global USD. */
   currency: string;
-  pricePerSeat: number;
-  billingInterval: BillingInterval;
+  /** Flat list price per month in base USD; null = "contact sales". */
+  basePriceMonthly: number | null;
+  basePriceAnnual: number | null;
+  annualDiscountPct: number | null;
+  employeeLimit: number | null;
+  branchLimit: number | null;
+  kioskLimit: number | null;
+  adminLimit: number | null;
+  supportLevel: string | null;
+  trialDays: number | null;
   features: FeatureCode[];
   sortOrder: number;
 }
