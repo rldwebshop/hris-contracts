@@ -25,6 +25,26 @@ export type SubscriptionStatus = z.infer<typeof subscriptionStatusSchema>;
 export const billingProviderSchema = z.enum(['MANUAL', 'STRIPE', 'PAYMONGO']);
 export type BillingProviderCode = z.infer<typeof billingProviderSchema>;
 
+/**
+ * Payment methods the self-service checkout can present. CARD is a card
+ * payment (Stripe, or PayMongo when Stripe is not configured); GCASH and MAYA
+ * are Philippine e-wallets fulfilled through PayMongo.
+ */
+export const paymentMethodSchema = z.enum(['CARD', 'GCASH', 'MAYA']);
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+
+/** A payment option the checkout can offer, with the provider that fulfils it. */
+export interface PaymentMethodOption {
+  method: PaymentMethod;
+  provider: BillingProviderCode;
+}
+
+/** Body for starting a hosted checkout: which method the tenant chose. */
+export const checkoutRequestSchema = z.object({
+  method: paymentMethodSchema.default('CARD'),
+});
+export type CheckoutRequestInput = z.infer<typeof checkoutRequestSchema>;
+
 /* ---------------------------------- Plans ---------------------------------- */
 
 export const planUpsertSchema = z.object({
@@ -109,6 +129,7 @@ export interface SubscriptionView {
  */
 export interface CheckoutSessionView {
   provider: BillingProviderCode;
+  method: PaymentMethod;
   url: string;
 }
 
@@ -139,4 +160,6 @@ export interface TenantBillingView {
   cancelAtPeriodEnd: boolean;
   /** True when a payment provider is configured, so self-service checkout is offered. */
   paymentConfigured: boolean;
+  /** Payment options currently available for self-service checkout. */
+  paymentMethods: PaymentMethodOption[];
 }

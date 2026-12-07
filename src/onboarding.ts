@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth';
-import type { BillingInterval, BillingProviderCode } from './billing';
+import type { BillingInterval, PaymentMethodOption } from './billing';
 import type { FeatureCode } from './tenant';
 
 /* ---------------------------- Company onboarding --------------------------- */
@@ -20,13 +20,14 @@ export interface PublicPlanView {
 
 /**
  * Public onboarding configuration, read before the visitor commits. Tells the
- * registration wizard which payment path to present: a hosted checkout when the
- * provider is configured, otherwise the free-trial-only flow.
+ * registration wizard which payment options to present: the configured
+ * providers' methods when available, otherwise the free-trial-only flow.
  */
 export interface OnboardingConfigView {
-  paymentProvider: BillingProviderCode;
-  /** True when the payment provider has the credentials it needs to run checkout. */
+  /** True when at least one payment provider is configured for checkout. */
   paymentConfigured: boolean;
+  /** Payment options to offer; empty falls back to the trial-only flow. */
+  methods: PaymentMethodOption[];
 }
 
 /**
