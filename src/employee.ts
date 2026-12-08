@@ -40,6 +40,14 @@ export const employeeCreateSchema = z.object({
   city: z.string().max(120).optional().nullable(),
   province: z.string().max(120).optional().nullable(),
   postalCode: z.string().max(20).optional().nullable(),
+  payrollJurisdictionCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z]{2}(?::[A-Z0-9_-]+)*$/)
+    .optional(),
+  payrollCurrency: z.string().trim().length(3).regex(/^[A-Z]{3}$/).optional(),
   branchId: uuidSchema.optional().nullable(),
   departmentId: uuidSchema.optional().nullable(),
   positionId: uuidSchema.optional().nullable(),

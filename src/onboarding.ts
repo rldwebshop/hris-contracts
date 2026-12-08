@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { AuthUser } from './auth';
 import type { PaymentMethodOption } from './billing';
-import type { FeatureCode } from './tenant';
 
 /* ---------------------------- Company onboarding --------------------------- */
 
@@ -23,7 +22,8 @@ export interface PublicPlanView {
   adminLimit: number | null;
   supportLevel: string | null;
   trialDays: number | null;
-  features: FeatureCode[];
+  /** Active feature names, read from the platform feature catalogue. */
+  features: string[];
   sortOrder: number;
 }
 

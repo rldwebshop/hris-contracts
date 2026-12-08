@@ -6,6 +6,14 @@ import { isoDateSchema, paginationQuerySchema, uuidSchema } from './common';
 export const payrollPeriodCreateSchema = z.object({
   name: z.string().min(1).max(150),
   frequency: z.enum(['MONTHLY', 'SEMI_MONTHLY']),
+  jurisdictionCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z]{2}(?::[A-Z0-9_-]+)*$/)
+    .optional(),
+  currency: z.string().trim().length(3).regex(/^[A-Z]{3}$/).optional(),
   startDate: isoDateSchema,
   endDate: isoDateSchema,
   payDate: isoDateSchema,
@@ -71,11 +79,20 @@ export interface PayrollRunEmployeeView {
 /* ------------------------------- Statutory ------------------------------- */
 
 export const statutoryRateVersionCreateSchema = z.object({
-  code: z.enum(['SSS', 'PHILHEALTH', 'PAGIBIG']),
+  code: z.string().trim().min(1).max(64).regex(/^[A-Z0-9][A-Z0-9_-]*$/),
+  name: z.string().trim().min(1).max(120).optional(),
+  jurisdictionCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z]{2}(?::[A-Z0-9_-]+)*$/)
+    .default('PH'),
   effectiveDate: isoDateSchema,
   endDate: isoDateSchema.optional().nullable(),
   employeeRate: z.coerce.number().min(0).max(1).optional().nullable(),
   employerRate: z.coerce.number().min(0).max(1).optional().nullable(),
+  reducesTaxableIncome: z.boolean().default(false),
   minSalary: z.coerce.number().min(0).optional().nullable(),
   maxSalary: z.coerce.number().min(0).optional().nullable(),
   salaryBrackets: z
@@ -96,6 +113,14 @@ export type StatutoryRateVersionCreateInput = z.infer<typeof statutoryRateVersio
 
 export const taxTableVersionCreateSchema = z.object({
   code: z.string().min(1).max(64).default('WITHHOLDING_TAX'),
+  name: z.string().trim().min(1).max(120).optional(),
+  jurisdictionCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z]{2}(?::[A-Z0-9_-]+)*$/)
+    .default('PH'),
   effectiveDate: isoDateSchema,
   endDate: isoDateSchema.optional().nullable(),
   frequency: z.enum(['MONTHLY', 'SEMI_MONTHLY']),

@@ -46,7 +46,8 @@ export const FEATURE_DESCRIPTIONS: Record<FeatureCode, string> = {
   [FEATURE_CODES.EMPLOYEE_MANAGEMENT]: 'Employee records, documents and org structure',
   [FEATURE_CODES.ATTENDANCE_TRACKING]: 'Attendance, shifts and daily time records',
   [FEATURE_CODES.LEAVE_MANAGEMENT]: 'Leave types, balances and requests',
-  [FEATURE_CODES.PAYROLL]: 'Philippine payroll runs and payslips',
+  [FEATURE_CODES.PAYROLL]:
+    'Payroll processing with configurable local rules; Philippine payroll is supported',
   [FEATURE_CODES.SELF_SERVICE_PORTAL]: 'Employee self-service portal',
   [FEATURE_CODES.SCHEDULING]: 'Scheduling, shifts and work calendars',
   [FEATURE_CODES.ADVANCED_REPORTS]: 'Advanced reports and analytics',
@@ -75,7 +76,7 @@ export const FEATURE_NAMES: Record<FeatureCode, string> = {
   [FEATURE_CODES.EMPLOYEE_MANAGEMENT]: 'Employee management',
   [FEATURE_CODES.ATTENDANCE_TRACKING]: 'Attendance tracking',
   [FEATURE_CODES.LEAVE_MANAGEMENT]: 'Leave management',
-  [FEATURE_CODES.PAYROLL]: 'Philippine payroll',
+  [FEATURE_CODES.PAYROLL]: 'Philippine Payroll Supported',
   [FEATURE_CODES.SELF_SERVICE_PORTAL]: 'Self-service portal',
   [FEATURE_CODES.SCHEDULING]: 'Scheduling',
   [FEATURE_CODES.ADVANCED_REPORTS]: 'Advanced reports',

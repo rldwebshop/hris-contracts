@@ -30,7 +30,7 @@ const FEATURE_CATALOG_ROWS: Array<[FeatureCode, string, string]> = [
   [FEATURE_CODES.EMPLOYEE_MANAGEMENT, 'Employee management', 'Core HR'],
   [FEATURE_CODES.ATTENDANCE_TRACKING, 'Attendance tracking', 'Core HR'],
   [FEATURE_CODES.LEAVE_MANAGEMENT, 'Leave management', 'Core HR'],
-  [FEATURE_CODES.PAYROLL, 'Payroll', 'Core HR'],
+  [FEATURE_CODES.PAYROLL, 'Philippine Payroll Supported', 'Core HR'],
   [FEATURE_CODES.SELF_SERVICE_PORTAL, 'Self-service portal', 'Core HR'],
   [FEATURE_CODES.SCHEDULING, 'Scheduling', 'Core HR'],
   [FEATURE_CODES.ADVANCED_REPORTS, 'Advanced reports', 'Advanced'],
@@ -146,7 +146,7 @@ export const PLAN_CATALOG_SEED: PlanUpsertInput[] = [
   {
     code: 'BUSINESS',
     name: 'Business',
-    description: 'Multi-branch operations with audit and offline capture.',
+    description: 'Multi-branch operations with a full audit log.',
     currency: 'USD',
     basePriceMonthly: 119,
     basePriceAnnual: 1190,
