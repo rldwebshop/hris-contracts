@@ -93,4 +93,10 @@ export interface AuthUser {
    * QR and face controls; the server enforces them independently.
    */
   features: FeatureCode[];
+  /**
+   * The tenant's default currency (e.g. PHP, USD, SGD, AUD). Null for platform
+   * accounts without a company. Used by the UI to format money in lists that
+   * don't carry a per-row currency (loans, statutory salary brackets).
+   */
+  companyCurrency: string | null;
 }
