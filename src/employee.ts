@@ -132,6 +132,17 @@ export const employeeRehireSchema = z.object({
 });
 export type EmployeeRehireInput = z.infer<typeof employeeRehireSchema>;
 
+/**
+ * Provisions a portal login for an existing employee (the Users module's
+ * "Add user from employee" action). The EMPLOYEE role is always granted; supply
+ * additional codes so an employee who is also a system user (e.g. HR) gets the
+ * right modules in one action.
+ */
+export const employeePortalAccountSchema = z.object({
+  portalRoleCodes: z.array(z.string().min(1).max(64)).optional(),
+});
+export type EmployeePortalAccountInput = z.infer<typeof employeePortalAccountSchema>;
+
 /* --------------------------- Compensation --------------------------------- */
 
 export const compensationCreateSchema = z.object({
