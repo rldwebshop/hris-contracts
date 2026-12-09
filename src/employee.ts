@@ -87,9 +87,9 @@ export const employeeCreateSchema = z.object({
   createPortalAccount: z.boolean().default(false),
   /**
    * Role codes to grant the self-service portal account created when
-   * `createPortalAccount` is true. Without them the login has no roles and
-   * cannot access any module; supply e.g. ['HR'] so an employee hire that is
-   * also a system user is one action.
+   * `createPortalAccount` is true. The EMPLOYEE role (self-service access) is
+   * always granted; supply additional codes (e.g. ['HR_ADMIN']) so an employee
+   * hire that is also a system user is one action.
    */
   portalRoleCodes: z.array(z.string().min(1).max(64)).optional(),
 });
