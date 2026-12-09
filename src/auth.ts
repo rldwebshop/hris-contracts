@@ -56,6 +56,12 @@ export const inviteUserSchema = z.object({
   displayName: z.string().min(1).max(150).optional(),
   roleCodes: z.array(z.string().min(1).max(64)).min(1),
   branchIds: z.array(uuidSchema).optional(),
+  /**
+   * Link the invited login to an existing employee record (sets
+   * `Employee.userId`) so "HR user = employee + login + roles" is one action.
+   * Must be an employee of the caller's company.
+   */
+  employeeId: uuidSchema.optional(),
 });
 export type InviteUserInput = z.infer<typeof inviteUserSchema>;
 
