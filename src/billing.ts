@@ -179,9 +179,17 @@ export const subscriptionUpsertSchema = z.object({
   currentPeriodStart: z.string().datetime().nullable().optional(),
   currentPeriodEnd: z.string().datetime().nullable().optional(),
   graceEndsAt: z.string().datetime().nullable().optional(),
+  /** Whether the subscription recharges each period (default on). */
+  autoRenew: z.boolean().optional(),
   cancelAtPeriodEnd: z.boolean().optional(),
 });
 export type SubscriptionUpsertInput = z.infer<typeof subscriptionUpsertSchema>;
+
+/** Body for the tenant's own auto-renew switch and period-end cancellation. */
+export const subscriptionAutoRenewSchema = z.object({
+  autoRenew: z.boolean(),
+});
+export type SubscriptionAutoRenewInput = z.infer<typeof subscriptionAutoRenewSchema>;
 
 export interface SubscriptionView {
   id: string;
@@ -208,6 +216,8 @@ export interface SubscriptionView {
   currentPeriodEnd: string | null;
   /** End of the collection grace window when PAST_DUE / GRACE_PERIOD. */
   graceEndsAt: string | null;
+  /** Whether the subscription recharges each period (default on). */
+  autoRenew: boolean;
   cancelAtPeriodEnd: boolean;
   canceledAt: string | null;
   createdAt: string;
@@ -263,6 +273,8 @@ export interface TenantBillingView {
   currentPeriodStart: string | null;
   currentPeriodEnd: string | null;
   graceEndsAt: string | null;
+  /** Whether the subscription recharges each period (default on). */
+  autoRenew: boolean;
   cancelAtPeriodEnd: boolean;
   /** True when a payment provider is configured, so self-service checkout is offered. */
   paymentConfigured: boolean;
