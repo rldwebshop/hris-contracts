@@ -281,3 +281,112 @@ export interface QuotationView {
   createdAt: string;
   updatedAt: string;
 }
+
+/* --------------------------- Platform dashboard ---------------------------- */
+
+/** A count grouped by a categorical key (subscription status, quotation status). */
+export interface DashboardGroupView {
+  key: string;
+  count: number;
+}
+
+/** Per-plan subscriber count with the monthly-equivalent base-USD value. */
+export interface DashboardPlanGroupView {
+  planId: string;
+  planCode: string;
+  planName: string;
+  count: number;
+  mrrUsd: number;
+}
+
+/** A recent tenant signup on the platform. */
+export interface DashboardTenantView {
+  id: string;
+  code: string;
+  name: string;
+  createdAt: string;
+}
+
+/** A recent tenant lifecycle event (plan change, renewal, signup, payment). */
+export interface DashboardActivityView {
+  id: string;
+  companyId: string;
+  companyName: string;
+  eventType: string;
+  summary: string | null;
+  createdAt: string;
+}
+
+/** A recent sales quotation in the pipeline. */
+export interface DashboardQuotationView {
+  id: string;
+  number: string;
+  status: QuotationStatus;
+  prospectName: string;
+  totalUsd: number;
+  requiresApproval: boolean;
+  createdAt: string;
+}
+
+/** A recent marketing lead captured from the public website. */
+export interface DashboardLeadView {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  status: string;
+  createdAt: string;
+}
+
+/**
+ * Product-owner (platform) sales & activity dashboard: revenue collected, the
+ * subscription book (by status and plan), recent plan changes, tenant signups,
+ * the quotation pipeline and marketing leads.
+ *
+ * All totals are base-currency USD. Tenants are charged in their own currency
+ * after an FX conversion at payment time, so collected revenue is derived from
+ * the USD invoice totals, not from per-payment amounts.
+ */
+export interface PlatformDashboardView {
+  generatedAt: string;
+  revenue: {
+    /** Lifetime collected revenue (paid invoices), base USD. */
+    collectedTotalUsd: number;
+    /** Collected in the current calendar month, base USD. */
+    collectedThisMonthUsd: number;
+    /** Issued invoices still awaiting payment, base USD. */
+    outstandingUsd: number;
+    /** Monthly recurring revenue across entitling subscriptions, base USD. */
+    mrrUsd: number;
+    /** Annualised recurring revenue (MRR × 12), base USD. */
+    arrUsd: number;
+  };
+  /** Collected counts and USD amounts grouped by payment provider. */
+  paymentsByProvider: Array<{ provider: string; count: number; collectedUsd: number }>;
+  tenants: {
+    total: number;
+    newThisMonth: number;
+  };
+  subscriptions: {
+    /** Subscriptions in an entitling state (trial, active, past due, grace). */
+    active: number;
+    byStatus: DashboardGroupView[];
+    byPlan: DashboardPlanGroupView[];
+  };
+  quotations: {
+    total: number;
+    pendingApproval: number;
+    /** Open pipeline value (draft → sent), base USD. */
+    openValueUsd: number;
+    byStatus: DashboardGroupView[];
+  };
+  leads: {
+    total: number;
+    newCount: number;
+  };
+  recentPlanChanges: DashboardActivityView[];
+  recentTenants: DashboardTenantView[];
+  recentQuotations: DashboardQuotationView[];
+  recentLeads: DashboardLeadView[];
+  recentActivity: DashboardActivityView[];
+}
