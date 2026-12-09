@@ -49,11 +49,12 @@ export type BillingProviderCode = z.infer<typeof billingProviderSchema>;
 
 /**
  * Payment methods the self-service checkout can present. CARD is a card
- * payment (Stripe, or PayMongo when Stripe is not configured); GCASH and MAYA
- * are Philippine e-wallets fulfilled through PayMongo. PAYPAL and CRYPTO use
- * PayPal Checkout and NOWPayments hosted invoices.
+ * payment (Stripe, or PayMongo when Stripe is not configured); EWALLET is a
+ * single PayMongo-hosted method that offers GCash, Maya and card on its page
+ * so the payer picks the e-wallet there. PAYPAL and CRYPTO use PayPal Checkout
+ * and NOWPayments hosted invoices.
  */
-export const paymentMethodSchema = z.enum(['CARD', 'GCASH', 'MAYA', 'PAYPAL', 'CRYPTO']);
+export const paymentMethodSchema = z.enum(['CARD', 'EWALLET', 'PAYPAL', 'CRYPTO']);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 /** Canonical payment-method list, in the order checkout presents them. */
