@@ -341,6 +341,24 @@ export interface CurrencyRateView {
   isActive: boolean;
 }
 
+/**
+ * Result of refreshing the FX catalogue from a live rates provider. `updated`
+ * carries the curated rows that were refreshed (with their new rates);
+ * `skipped` lists curated currencies the provider did not return, left as-is.
+ */
+export interface CurrencyRateSyncResult {
+  /** Provider endpoint the rates were pulled from. */
+  source: string;
+  /** When the sync ran (server clock). */
+  fetchedAt: string;
+  /** The provider's own last-refresh timestamp, when it reports one. */
+  providerUpdatedAt: string | null;
+  /** Curated currencies refreshed from the provider. */
+  updated: CurrencyRateView[];
+  /** Curated currencies the provider did not return (left unchanged). */
+  skipped: string[];
+}
+
 export interface CurrencyRateUpsertInput {
   code: string;
   ratePerUsd: number;
